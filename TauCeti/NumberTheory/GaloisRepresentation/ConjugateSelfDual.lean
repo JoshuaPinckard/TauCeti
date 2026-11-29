@@ -126,24 +126,26 @@ theorem span_range_diagonalRep (χ : G →* K)
     rfl
   rw [← hmap, htop, Submodule.map_top]
 
-theorem isConjSelfDual_diagonalRep [TopologicalSpace G] [TopologicalSpace K] [ContinuousMul K] (c : G ≃* G) (χ : G →* K)
+theorem isConjSelfDual_diagonalRep [TopologicalSpace G] [TopologicalSpace K] [ContinuousMul K]
+    (c : G ≃* G) (χ : G →* K)
     (hcont : Continuous χ) (hc : ∀ g, χ (c g) = χ g)
     (hχ : Function.Injective fun e : Fin t => χ ^ (e : ℕ)) :
     IsConjSelfDual c χ t (diagonalRep χ t) := by
   refine ⟨?_, ?_, ?_⟩
   · exact Continuous.matrix_diagonal (continuous_pi fun e => hcont.pow _)
   · rw [span_range_diagonalRep χ hχ]
-    have key : ∀ X : Matrix (Fin t) (Fin t) K, X ∈ LinearMap.range (Matrix.diagonalLinearMap (Fin t) K K) →
-        (∀ Y ∈ LinearMap.range (Matrix.diagonalLinearMap (Fin t) K K), (X * Y).trace = 0) → X = 0 := by
+    set D := LinearMap.range (Matrix.diagonalLinearMap (Fin t) K K)
+    have key : ∀ X ∈ D, (∀ Y ∈ D, (X * Y).trace = 0) → X = 0 := by
       rintro X ⟨x, rfl⟩ h
       funext i j
       by_cases hij : i = j
       · subst hij
-        simpa [Matrix.trace_diagonal, Pi.single_apply, mul_ite] using h (Matrix.diagonal (Pi.single i 1)) ⟨_, rfl⟩
+        simpa [Matrix.trace_diagonal, Pi.single_apply, mul_ite] using
+          h (Matrix.diagonal (Pi.single i 1)) ⟨_, rfl⟩
       · simp [hij]
     refine ⟨fun x hx => ?_, fun y hy => ?_⟩
-    · exact Subtype.ext (key x x.2 fun Y hY => hx ⟨Y, hY⟩)
-    · refine Subtype.ext (key y y.2 fun Y hY => ?_)
+    · exact Subtype.ext (key x x.property fun Y hY => hx ⟨Y, hY⟩)
+    · refine Subtype.ext (key y y.property fun Y hY => ?_)
       rw [Matrix.trace_mul_comm]
       exact hy ⟨Y, hY⟩
   · intro g
@@ -152,7 +154,7 @@ theorem isConjSelfDual_diagonalRep [TopologicalSpace G] [TopologicalSpace K] [Co
     rw [← Equiv.sum_comp Fin.revPerm fun e : Fin t => χ g ^ (e : ℕ)]
     refine Finset.sum_congr rfl fun e _ => ?_
     have he : (t - 1) = ((Fin.revPerm e : Fin t) : ℕ) + (e : ℕ) := by
-      simp [Fin.revPerm]; have := e.2; omega
+      simp [Fin.revPerm]; have := e.isLt; omega
     rw [he, pow_add, mul_assoc, ← mul_pow, hmul, one_pow, mul_one]
 
 end Diagonal
